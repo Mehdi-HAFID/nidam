@@ -108,7 +108,7 @@ function SetupH2 {
         return $false
     }
 
-    $h2Jar = Join-Path $PSScriptRoot "h2-2.4.240.jar"
+    $h2Jar = Join-Path $PSScriptRoot "h2-2.5.252.jar"
     $dbUrl = "jdbc:h2:tcp://localhost:$Port/identity_hub"
 
     $result = java -cp $h2Jar org.h2.tools.Shell -url $dbUrl -user sa -password "" -sql "SELECT COUNT(*) FROM INFORMATION_SCHEMA.USERS WHERE USER_NAME = 'NIDAM';" 2>&1
@@ -132,7 +132,7 @@ function Stop-H2 {
     if (-not (Test-PortListening $Port)) {
         return
     }
-    java -cp h2-2.4.240.jar org.h2.tools.Server -tcpShutdown tcp://localhost:$Port -tcpPassword "shutdown-secret"
+    java -cp h2-2.5.252.jar org.h2.tools.Server -tcpShutdown tcp://localhost:$Port -tcpPassword "shutdown-secret"
     Write-Host "H2 stopped."
 }
 
@@ -281,7 +281,7 @@ function Start-Nidam {
 
     if (-not (Test-Excluded "h2")) {
         $index++
-        $started = Start-DBTab -Index $index -Name "H2 db" -Directory $PSScriptRoot -Command "java -cp h2-2.4.240.jar org.h2.tools.Server -tcp -tcpAllowOthers -ifNotExists -baseDir ./db -tcpPassword 'shutdown-secret'" -Port 9092
+        $started = Start-DBTab -Index $index -Name "H2 db" -Directory $PSScriptRoot -Command "java -cp h2-2.5.252.jar org.h2.tools.Server -tcp -tcpAllowOthers -ifNotExists -baseDir ./db -tcpPassword 'shutdown-secret'" -Port 9092
         if (-not (Handle-StartFailure $started)) {
             return
         }
