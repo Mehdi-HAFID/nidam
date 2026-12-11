@@ -99,7 +99,7 @@ $JdbcDrivers = @{
 	oracle = @{
 		GroupId = "com.oracle.database.jdbc"
 		ArtifactId = "ojdbc11"
-		Version = "23.26.3.0.0"
+		Version = "23.26.4.0.0"
 	}
 
 	db2 = @{
@@ -157,14 +157,14 @@ function Ensure-JdbcDriver
 	{
 		New-Item -ItemType Directory -Force -Path $driverDir | Out-Null
 
-		#$url = Get-MavenCentralUrl "com.oracle.database.jdbc" "ojdbc11" "23.26.1.0.0"
+		#$url = Get-MavenCentralUrl "com.oracle.database.jdbc" "ojdbc11" "23.26.4.0.0"
 		$url = Get-MavenCentralUrl $driver
 
 		Write-Host "$($DatabaseType.ToUpper() ) JDBC driver not found."
 		Write-Host "Downloading $( $driver.ArtifactId ) $( $driver.Version )..."
 
 		#Invoke-WebRequest `
-		#    -Uri  Get-MavenCentralUrl"https://repo1.maven.org/maven2/com/oracle/database/jdbc/ojdbc11/23.26.1.0.0/ojdbc11-23.26.1.0.0.jar" `
+		#    -Uri  Get-MavenCentralUrl"https://repo1.maven.org/maven2/com/oracle/database/jdbc/ojdbc11/23.26.4.0.0/ojdbc11-23.26.4.0.0.jar" `
 		#    -OutFile $driverJar
 		try
 		{
@@ -737,11 +737,11 @@ function Start-Nidam
 
 	if (-not (Test-Excluded "registration"))
 	{
-		$jobRegistration = Start-ServiceAsync $registrationPort "Registration" "registration" "registration-3.0.jar" (Join-Path $logs "registration.log") "Started RegistrationApplication" "--spring.profiles.active=prod" $driverPath
+		$jobRegistration = Start-ServiceAsync $registrationPort "Registration" "registration" "registration-3.1.jar" (Join-Path $logs "registration.log") "Started RegistrationApplication" "--spring.profiles.active=prod" $driverPath
 	}
 	if (-not (Test-Excluded "spa"))
 	{
-		$jobSpa = Start-ServiceAsync $spaPort "SPA Server" "spa" "spa-server-3.0.jar" (Join-Path $logs "spa.log") "Started SpaServerApplication"
+		$jobSpa = Start-ServiceAsync $spaPort "SPA Server" "spa" "spa-server-3.1.jar" (Join-Path $logs "spa.log") "Started SpaServerApplication"
 	}
 
 	$jobsPhase1 = @($jobRegistration, $jobSpa) | Where-Object { $_ -ne $null }
@@ -762,12 +762,12 @@ function Start-Nidam
 
 	if (-not (Test-Excluded "reverse-proxy"))
 	{
-		$jobProxy = Start-ServiceAsync $reverseProxyPort "Reverse Proxy" "reverse-proxy" "reverse-proxy-3.0.jar" (Join-Path $logs "proxy.log") "Started ReverseProxyApplication" "--spring.profiles.active=prod"
+		$jobProxy = Start-ServiceAsync $reverseProxyPort "Reverse Proxy" "reverse-proxy" "reverse-proxy-3.1.jar" (Join-Path $logs "proxy.log") "Started ReverseProxyApplication" "--spring.profiles.active=prod"
 	}
 
 	if (-not (Test-Excluded "token-generator"))
 	{
-		$jobToken = Start-ServiceAsync $tokenGeneratorPort "Token Generator" "token-generator" "token-generator-3.0.jar" (Join-Path $logs "token.log") "Started TokenGeneratorApplication" "--spring.profiles.active=prod" $driverPath
+		$jobToken = Start-ServiceAsync $tokenGeneratorPort "Token Generator" "token-generator" "token-generator-3.1.jar" (Join-Path $logs "token.log") "Started TokenGeneratorApplication" "--spring.profiles.active=prod" $driverPath
 	}
 
 	$jobsPhase2 = @($jobProxy, $jobToken) | Where-Object { $_ -ne $null }
@@ -789,12 +789,12 @@ function Start-Nidam
 
 	if (-not (Test-Excluded "nidam"))
 	{
-		$jobNidam = Start-ServiceAsync $nidamPort "Nidam" "nidam" "nidam-3.0.jar" (Join-Path $logs "nidam.log") "Started NidamApplication" "--spring.profiles.active=prod"
+		$jobNidam = Start-ServiceAsync $nidamPort "Nidam" "nidam" "nidam-3.1.jar" (Join-Path $logs "nidam.log") "Started NidamApplication" "--spring.profiles.active=prod"
 	}
 
 	if (-not (Test-Excluded "bff"))
 	{
-		$jobBff = Start-ServiceAsync $bffPort "BFF" "bff" "bff-3.0.jar" (Join-Path $logs "bff.log") "Started BffApplication" "--spring.profiles.active=prod"
+		$jobBff = Start-ServiceAsync $bffPort "BFF" "bff" "bff-3.1.jar" (Join-Path $logs "bff.log") "Started BffApplication" "--spring.profiles.active=prod"
 	}
 
 	$jobsPhase3 = @($jobNidam, $jobBff) | Where-Object { $_ -ne $null }
