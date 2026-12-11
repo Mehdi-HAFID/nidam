@@ -5,17 +5,17 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.1</version>
+		<version>4.2.0</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>nidam</groupId>
 	<artifactId>bff</artifactId>
-	<version>3.0</version>
+	<version>3.1</version>
 	<name>bff</name>
 	<description>bff</description>
 	<properties>
 		<java.version>25</java.version>
-		<spring-cloud.version>2025.1.3</spring-cloud.version>
+		<spring-cloud.version>2026.0.0</spring-cloud.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -56,7 +56,7 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
-                <version>4.1.1</version>
+                <version>4.2.0</version>
 			</plugin>
 		</plugins>
 	</build>
