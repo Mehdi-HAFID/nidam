@@ -44,7 +44,10 @@ login:
 
 server:
   port: ${bff-port}
-  forward-headers-strategy: framework
+  request:
+    header:
+      forwarded:
+        strategy: framework
 management:
   endpoints:
     access:

@@ -18,17 +18,19 @@ if ($Target -eq 'token-generator') {
         "jdbc",
         "key",
         "runtime",
+        "shared-libs",
         "token-generator-ui",
         "configuration.yml",
-        "token-generator-3.1.jar"
+        "token-generator-3.2.jar"
     )
 }
 if ($Target -eq 'bff') {
     $zipName = "nidam-bff-ha.zip"
     $itemsToInclude = @(
         "runtime",
+        "shared-libs",
         "configuration.yml",
-        "bff-3.1.jar"
+        "bff-3.2.jar"
     )
 }
 if ($Target -eq 'registration') {
@@ -36,8 +38,9 @@ if ($Target -eq 'registration') {
     $itemsToInclude = @(
         "jdbc",
         "runtime",
+        "shared-libs",
         "configuration.yml",
-        "registration-3.1.jar"
+        "registration-3.2.jar"
     )
 }
 
