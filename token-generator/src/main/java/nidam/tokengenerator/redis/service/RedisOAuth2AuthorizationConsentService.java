@@ -2,8 +2,7 @@ package nidam.tokengenerator.redis.service;
 
 import nidam.tokengenerator.redis.entity.OAuth2UserConsent;
 import nidam.tokengenerator.redis.repository.OAuth2UserConsentRepository;
-
-import org.springframework.lang.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationConsent;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationConsentService;
 import org.springframework.util.Assert;
@@ -31,9 +30,8 @@ public class RedisOAuth2AuthorizationConsentService implements OAuth2Authorizati
 				authorizationConsent.getRegisteredClientId(), authorizationConsent.getPrincipalName());
 	}
 
-	@Nullable
 	@Override
-	public OAuth2AuthorizationConsent findById(String registeredClientId, String principalName) {
+	public @Nullable OAuth2AuthorizationConsent findById(String registeredClientId, String principalName) {
 		Assert.hasText(registeredClientId, "registeredClientId cannot be empty");
 		Assert.hasText(principalName, "principalName cannot be empty");
 		OAuth2UserConsent oauth2UserConsent = this.userConsentRepository

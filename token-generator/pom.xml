@@ -5,12 +5,12 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.2.0</version>
+		<version>4.2.1</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>nidam</groupId>
 	<artifactId>token-generator</artifactId>
-	<version>3.1</version>
+	<version>3.2</version>
 	<name>token-generator</name>
 	<description>token-generator</description>
 	<properties>
@@ -73,7 +73,7 @@
 		<dependency>
 			<groupId>com.h2database</groupId>
 			<artifactId>h2</artifactId>
-			<version>2.5.252</version>
+			<version>2.6.260</version>
 			<scope>runtime</scope>
 		</dependency>
 
@@ -147,7 +147,7 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
-                <version>4.2.0</version>
+                <version>4.2.1</version>
 				<configuration>
 					<mainClass>nidam.tokengenerator.TokenGeneratorApplication</mainClass>
 					<layout>ZIP</layout>
@@ -155,5 +155,31 @@
 			</plugin>
 		</plugins>
 	</build>
+
+	<url>https://nidam.derbyware.com</url>
+	<licenses>
+		<license>
+			<name>MIT License</name>
+			<url>https://github.com/Mehdi-HAFID/nidam/blob/main/LICENSE</url>
+			<distribution>manual</distribution>
+		</license>
+	</licenses>
+	<developers>
+		<developer>
+			<id>Mehdi-HAFID</id>
+			<name>Mehdi Hafid</name>
+			<email>mehdi.hafid@outlook.com</email>
+			<roles>
+				<role>creator</role>
+				<role>maintainer</role>
+			</roles>
+			<url>https://github.com/Mehdi-HAFID</url>
+		</developer>
+	</developers>
+	<scm>
+		<connection>scm:git:https://github.com/Mehdi-HAFID/nidam.git</connection>
+		<developerConnection>scm:git:ssh://git@github.com/Mehdi-HAFID/nidam.git</developerConnection>
+		<url>https://github.com/Mehdi-HAFID/nidam</url>
+	</scm>
 
 </project>

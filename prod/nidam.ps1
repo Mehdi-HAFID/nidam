@@ -43,7 +43,7 @@ else
 $JavaExe = Join-Path $RuntimeBin $JavaName
 
 $DbDir = Join-Path $Root "db"
-$H2Jar = Join-Path $DbDir "h2-2.5.252.jar"
+$H2Jar = Join-Path $DbDir "h2-2.6.260.jar"
 
 $logs = Join-Path $Root "logs"
 $pids = Join-Path $Root "pids"
@@ -403,7 +403,8 @@ function Start-ServiceAsync
 		[string]$LogFile,
 		[string]$ReadyPattern,
 		[string]$Arguments = "",
-		[string]$DriverPath = $null
+		[string]$DriverPath = $null,
+		[string]$MainClass = $null
 	)
 
 	if (Test-PortListening $Port)
@@ -415,24 +416,57 @@ function Start-ServiceAsync
 	$jarPath = Join-Path $Root $Jar
 
 	return Start-Job -InitializationScript $DetachedJavaInit -ScriptBlock {
-		param($JavaExe, $Name, $PidName, $jarPath, $LogFile, $ReadyPattern, $pids, $Arguments, $DriverPath, $Root)
+		param($JavaExe, $Name, $PidName, $jarPath, $LogFile, $ReadyPattern, $pids, $Arguments, $DriverPath, $Root, $MainClass)
 
 		# Write-Host "Starting $Name..."
 
+		#if ($IsWindows) {
+		#	$javaArguments = ""
+		#	if ($DriverPath) { $javaArguments += "-Dloader.path=`"$DriverPath`" " }
+		#	$javaArguments += "-jar `"$jarPath`" $Arguments"
+		#
+		#	$process = Start-Process -FilePath $JavaExe -ArgumentList $javaArguments -RedirectStandardOutput $LogFile -PassThru -WorkingDirectory $Root -WindowStyle Hidden
+		#}
+		#else {
+		#	$javaArgs = @()
+		#	if ($DriverPath) { $javaArgs += "-Dloader.path=$DriverPath" }
+		#	$javaArgs += "-jar", $jarPath
+		#	$javaArgs += $Arguments.Split(" ", [StringSplitOptions]::RemoveEmptyEntries)
+		#
+		#	$process = Start-DetachedJava $JavaExe $javaArgs $LogFile $Root
+		#}
+
 		if ($IsWindows) {
-			$javaArguments = ""
-			if ($DriverPath) { $javaArguments += "-Dloader.path=`"$DriverPath`" " }
-			$javaArguments += "-jar `"$jarPath`" $Arguments"
+
+			if ($DriverPath) {
+				$classPath = "$jarPath$([System.IO.Path]::PathSeparator)$(Join-Path $DriverPath '*')"
+				$javaArguments = "-cp `"$classPath`" $MainClass $Arguments"
+			}
+			else {
+				$javaArguments = "-jar `"$jarPath`" $Arguments"
+			}
 
 			$process = Start-Process -FilePath $JavaExe -ArgumentList $javaArguments -RedirectStandardOutput $LogFile -PassThru -WorkingDirectory $Root -WindowStyle Hidden
+
 		}
 		else {
+
 			$javaArgs = @()
-			if ($DriverPath) { $javaArgs += "-Dloader.path=$DriverPath" }
-			$javaArgs += "-jar", $jarPath
-			$javaArgs += $Arguments.Split(" ", [StringSplitOptions]::RemoveEmptyEntries)
+
+			if ($DriverPath) {
+				$classPath = "$jarPath$([System.IO.Path]::PathSeparator)$(Join-Path $DriverPath '*')"
+				$javaArgs += "-cp", $classPath, $MainClass
+			}
+			else {
+				$javaArgs += "-jar", $jarPath
+			}
+
+			if ($Arguments) {
+				$javaArgs += $Arguments.Split(" ", [StringSplitOptions]::RemoveEmptyEntries)
+			}
 
 			$process = Start-DetachedJava $JavaExe $javaArgs $LogFile $Root
+
 		}
 
 		#$javaArguments += "-jar `"$jarPath`" $Arguments"
@@ -496,7 +530,7 @@ function Start-ServiceAsync
 
 		Write-Host "❌ $Name failed to become ready within $TimeoutSeconds seconds."
 		return $false
-	} -ArgumentList $JavaExe, $Name, $PidName, $jarPath, $LogFile, $ReadyPattern, $pids, $Arguments, $DriverPath, $Root
+	} -ArgumentList $JavaExe, $Name, $PidName, $jarPath, $LogFile, $ReadyPattern, $pids, $Arguments, $DriverPath, $Root, $MainClass
 }
 
 # $GraceSeconds = 5
@@ -629,7 +663,7 @@ function SetupH2
 	param(
 		[int]$Port
 	)
-	#$h2Jar = Join-Path $PSScriptRoot "h2-2.5.252.jar" dev
+	#$h2Jar = Join-Path $PSScriptRoot "h2-2.6.260.jar" dev
 	$h2Jar = $H2Jar
 	$dbUrl = "jdbc:h2:tcp://localhost:$Port/identity_hub"
 
@@ -737,11 +771,11 @@ function Start-Nidam
 
 	if (-not (Test-Excluded "registration"))
 	{
-		$jobRegistration = Start-ServiceAsync $registrationPort "Registration" "registration" "registration-3.1.jar" (Join-Path $logs "registration.log") "Started RegistrationApplication" "--spring.profiles.active=prod" $driverPath
+		$jobRegistration = Start-ServiceAsync $registrationPort "Registration" "registration" "registration-3.2.jar" (Join-Path $logs "registration.log") "Started RegistrationApplication" "--spring.profiles.active=prod" $driverPath "nidam.registration.RegistrationApplication"
 	}
 	if (-not (Test-Excluded "spa"))
 	{
-		$jobSpa = Start-ServiceAsync $spaPort "SPA Server" "spa" "spa-server-3.1.jar" (Join-Path $logs "spa.log") "Started SpaServerApplication"
+		$jobSpa = Start-ServiceAsync $spaPort "SPA Server" "spa" "spa-server-3.2.jar" (Join-Path $logs "spa.log") "Started SpaServerApplication"
 	}
 
 	$jobsPhase1 = @($jobRegistration, $jobSpa) | Where-Object { $_ -ne $null }
@@ -762,12 +796,12 @@ function Start-Nidam
 
 	if (-not (Test-Excluded "reverse-proxy"))
 	{
-		$jobProxy = Start-ServiceAsync $reverseProxyPort "Reverse Proxy" "reverse-proxy" "reverse-proxy-3.1.jar" (Join-Path $logs "proxy.log") "Started ReverseProxyApplication" "--spring.profiles.active=prod"
+		$jobProxy = Start-ServiceAsync $reverseProxyPort "Reverse Proxy" "reverse-proxy" "reverse-proxy-3.2.jar" (Join-Path $logs "proxy.log") "Started ReverseProxyApplication" "--spring.profiles.active=prod"
 	}
 
 	if (-not (Test-Excluded "token-generator"))
 	{
-		$jobToken = Start-ServiceAsync $tokenGeneratorPort "Token Generator" "token-generator" "token-generator-3.1.jar" (Join-Path $logs "token.log") "Started TokenGeneratorApplication" "--spring.profiles.active=prod" $driverPath
+		$jobToken = Start-ServiceAsync $tokenGeneratorPort "Token Generator" "token-generator" "token-generator-3.2.jar" (Join-Path $logs "token.log") "Started TokenGeneratorApplication" "--spring.profiles.active=prod" $driverPath "nidam.tokengenerator.TokenGeneratorApplication"
 	}
 
 	$jobsPhase2 = @($jobProxy, $jobToken) | Where-Object { $_ -ne $null }
@@ -789,12 +823,12 @@ function Start-Nidam
 
 	if (-not (Test-Excluded "nidam"))
 	{
-		$jobNidam = Start-ServiceAsync $nidamPort "Nidam" "nidam" "nidam-3.1.jar" (Join-Path $logs "nidam.log") "Started NidamApplication" "--spring.profiles.active=prod"
+		$jobNidam = Start-ServiceAsync $nidamPort "Nidam" "nidam" "nidam-3.2.jar" (Join-Path $logs "nidam.log") "Started NidamApplication" "--spring.profiles.active=prod"
 	}
 
 	if (-not (Test-Excluded "bff"))
 	{
-		$jobBff = Start-ServiceAsync $bffPort "BFF" "bff" "bff-3.1.jar" (Join-Path $logs "bff.log") "Started BffApplication" "--spring.profiles.active=prod"
+		$jobBff = Start-ServiceAsync $bffPort "BFF" "bff" "bff-3.2.jar" (Join-Path $logs "bff.log") "Started BffApplication" "--spring.profiles.active=prod"
 	}
 
 	$jobsPhase3 = @($jobNidam, $jobBff) | Where-Object { $_ -ne $null }

@@ -49,9 +49,13 @@ server:
     contextPath: ${authorization-server-prefix}
     session:
       timeout: 12h
-  forward-headers-strategy: native
+  request:
+    header:
+      forwarded:
+        strategy: framework
   tomcat:
-    redirect-context-root: false
+    servlet:
+      redirect-context-root: false
 
 # first in the list is the default encoder
 custom:

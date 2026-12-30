@@ -3,9 +3,9 @@ package nidam.tokengenerator.redis.service;
 import nidam.tokengenerator.redis.config.RedisOAuth2Config;
 import nidam.tokengenerator.redis.entity.OAuth2AuthorizationGrantAuthorization;
 import nidam.tokengenerator.redis.repository.OAuth2AuthorizationGrantAuthorizationRepository;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.lang.Nullable;
 import org.springframework.security.oauth2.core.OAuth2AccessToken;
 import org.springframework.security.oauth2.core.OAuth2RefreshToken;
 import org.springframework.security.oauth2.core.endpoint.OAuth2ParameterNames;
@@ -233,9 +233,8 @@ public class RedisOAuth2AuthorizationService implements OAuth2AuthorizationServi
 	 * @param id the internal authorization ID
 	 * @return the matching {@link OAuth2Authorization}, or {@code null} if not found
 	 */
-	@Nullable
 	@Override
-	public OAuth2Authorization findById(String id) {
+	public @Nullable OAuth2Authorization findById(String id) {
 		Assert.hasText(id, "id cannot be empty");
 		log.info("Finding authorization with id: " + id);
 		return authorizationGrantAuthorizationRepository.findById(id)
@@ -262,9 +261,8 @@ public class RedisOAuth2AuthorizationService implements OAuth2AuthorizationServi
 	 * @param tokenType the type of token, or {@code null} to search all types
 	 * @return the matching {@link OAuth2Authorization}, or {@code null} if not found
 	 */
-	@Nullable
 	@Override
-	public OAuth2Authorization findByToken(String token, OAuth2TokenType tokenType) {
+	public @Nullable OAuth2Authorization findByToken(String token, OAuth2TokenType tokenType) {
 		Assert.hasText(token, "token cannot be empty");
 		log.info("Finding authorization with token: " + token);
 		OAuth2AuthorizationGrantAuthorization authorizationGrantAuthorization = null;
