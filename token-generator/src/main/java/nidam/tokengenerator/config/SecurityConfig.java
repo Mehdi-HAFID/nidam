@@ -396,28 +396,6 @@ public class SecurityConfig {
 		};
 	}
 
-//	from gpt: Spring Boot should automatically honor X-Forwarded-* if:
-//	server.forward-headers-strategy=framework
-//	... but in some cases (especially with Spring Security + Gateway), it’s necessary to explicitly register the filter:
-//	the problem this fix is that after setting the reverse proxy with:
-//		filters:
-//  		- PreserveHostHeader
-//          - AddRequestHeader=X-Forwarded-Proto, http
-//	the authorization server redirects to http://localhost/auth/login instead of http://localhost:7080/auth/login
-
-	/**
-	 * Registers a {@link ForwardedHeaderFilter} to correctly handle {@code X-Forwarded-*} headers when
-	 * the application is behind a reverse proxy (e.g., Spring Cloud Gateway).
-	 *
-	 * @return a {@link FilterRegistrationBean} for {@link ForwardedHeaderFilter}
-	 */
-	@Bean
-	public FilterRegistrationBean<ForwardedHeaderFilter> forwardedHeaderFilter() {
-		FilterRegistrationBean<ForwardedHeaderFilter> filter = new FilterRegistrationBean<>();
-		filter.setFilter(new ForwardedHeaderFilter());
-		return filter;
-	}
-
 	/**
 	 * Resolves Thymeleaf templates from the external
 	 * {@code ./token-generator-ui/templates/} directory, allowing the hosted OAuth 2.0

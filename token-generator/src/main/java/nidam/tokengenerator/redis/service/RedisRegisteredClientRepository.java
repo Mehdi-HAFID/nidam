@@ -2,8 +2,7 @@ package nidam.tokengenerator.redis.service;
 
 import nidam.tokengenerator.redis.entity.OAuth2RegisteredClient;
 import nidam.tokengenerator.redis.repository.OAuth2RegisteredClientRepository;
-
-import org.springframework.lang.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
 import org.springframework.util.Assert;
@@ -24,16 +23,14 @@ public class RedisRegisteredClientRepository implements RegisteredClientReposito
 		this.registeredClientRepository.save(oauth2RegisteredClient);
 	}
 
-	@Nullable
 	@Override
-	public RegisteredClient findById(String id) {
+	public @Nullable RegisteredClient findById(String id) {
 		Assert.hasText(id, "id cannot be empty");
 		return this.registeredClientRepository.findById(id).map(ModelMapper::convertRegisteredClient).orElse(null);
 	}
 
-	@Nullable
 	@Override
-	public RegisteredClient findByClientId(String clientId) {
+	public @Nullable RegisteredClient findByClientId(String clientId) {
 		Assert.hasText(clientId, "clientId cannot be empty");
 		OAuth2RegisteredClient oauth2RegisteredClient = this.registeredClientRepository.findByClientId(clientId);
 		return oauth2RegisteredClient != null ? ModelMapper.convertRegisteredClient(oauth2RegisteredClient) : null;
